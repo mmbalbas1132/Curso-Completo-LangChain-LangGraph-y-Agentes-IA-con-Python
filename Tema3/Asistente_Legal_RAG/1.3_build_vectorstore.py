@@ -178,3 +178,5 @@ if __name__ == "__main__":
 # 4. Mostrar un resumen por PDF (páginas y chunks). No lo aplico.
 # 5. Aviso conocido: PyPDFDirectoryLoader sigue viniendo de langchain_community, por lo que
 #    seguirá saliendo el aviso de retirada de ese paquete.
+
+
