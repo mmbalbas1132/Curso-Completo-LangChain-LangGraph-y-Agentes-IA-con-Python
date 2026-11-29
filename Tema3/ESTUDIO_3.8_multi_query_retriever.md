@@ -87,11 +87,11 @@ Ya venía en el original. Hace que `OpenAIEmbeddings` y `ChatOpenAI` encuentren 
 ```python
 vectorstore = Chroma(
     embedding_function=OpenAIEmbeddings(model="text-embedding-3-large"),
-    persist_directory="/home/mmbal/proyectos/curso-langchain/Tema3/chroma_db"
+    persist_directory=str(RAIZ / "Tema3" / "chroma_db")
 )
 ```
 
-Igual que en 3.7: **abre** la base de 3.6 con el mismo modelo de embeddings. ✅ Con una ruta inexistente, Chroma crea una carpeta vacía y las búsquedas devuelven `[]` sin error.
+Igual que en 3.7: **abre** la base de 3.6 con el mismo modelo de embeddings. La ruta se calcula con `RAIZ` (raíz del curso a partir de la ubicación del script), así que no depende del equipo ni del directorio actual. ✅ Con una ruta inexistente, Chroma crea una carpeta vacía y las búsquedas devuelven `[]` sin error.
 
 ### Lección 4: el modelo de chat
 

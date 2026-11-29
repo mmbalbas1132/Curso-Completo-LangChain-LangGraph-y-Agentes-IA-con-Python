@@ -42,6 +42,7 @@ from langchain_chroma import Chroma
 from langchain_openai import OpenAIEmbeddings
 from langchain_openai import ChatOpenAI
 from langchain_classic.retrievers.multi_query import MultiQueryRetriever
+from pathlib import Path
 
 # ==============================================================================
 # BLOQUE 2 — CARGA DEL .env
@@ -54,17 +55,27 @@ from dotenv import load_dotenv
 # Carga OPENAI_API_KEY desde el archivo .env (no sobrescribe variables ya definidas en el entorno).
 load_dotenv()
 
+# Carpeta raíz del curso (curso-langchain/), calculada a partir de la ubicación de ESTE script:
+#   Path(__file__)  -> ruta de este fichero .py
+#   .resolve()      -> la convierte en ruta absoluta (resuelve ".." y enlaces simbólicos)
+#   .parent         -> sube un nivel: la carpeta Tema3/
+#   .parent.parent  -> sube dos niveles: la carpeta raíz del curso
+# Como no depende del directorio desde el que se lanza el script, los archivos se encuentran
+# igual si lo ejecutas desde PyCharm, desde la terminal o desde Claude Code.
+RAIZ = Path(__file__).resolve().parent.parent
+
 # ==============================================================================
 # BLOQUE 3 — ABRIR LA BASE VECTORIAL EXISTENTE
 # ------------------------------------------------------------------------------
 # Igual que en 3.7: Chroma(embedding_function=..., persist_directory=...) abre la base de 3.6,
 # con el mismo modelo de embeddings (text-embedding-3-large).
 # Ojo (✅ visto en 3.7): si la ruta no existe, Chroma crea una carpeta vacía y las búsquedas
-# devuelven listas vacías sin error. Ruta absoluta de Linux de tu equipo (sugerencia 2).
+# devuelven listas vacías sin error. La ruta se construye con RAIZ (raíz del curso calculada
+# desde la ubicación de este script), así que no depende del equipo ni del directorio actual.
 # ==============================================================================
 vectorstore = Chroma(
     embedding_function=OpenAIEmbeddings(model="text-embedding-3-large"),
-    persist_directory="/home/mmbal/proyectos/curso-langchain/Tema3/chroma_db"
+    persist_directory=str(RAIZ / "Tema3" / "chroma_db")
 )
 
 # ==============================================================================
@@ -131,7 +142,7 @@ for i, doc in enumerate(resultados, start=1):
 # ------------------------------------------------------------------------------
 # 1. Unir las dos importaciones de langchain_openai en una:
 #    "from langchain_openai import OpenAIEmbeddings, ChatOpenAI". No lo aplico.
-# 2. Evitar rutas absolutas de un equipo concreto: ruta relativa o pathlib. No lo aplico.
+# 2. Evitar rutas absolutas de un equipo concreto: pathlib desde __file__. YA APLICADO (RAIZ).
 # 3. Ver las preguntas generadas: activar el logging antes de invocar, por ejemplo con
 #    logging.basicConfig() y logging.getLogger("langchain_classic.retrievers.multi_query")
 #    .setLevel(logging.INFO) (✅ el nombre del logger es ese). No lo aplico.

@@ -60,7 +60,10 @@ Ambos loaders se importan del paquete `langchain_community`, como indican las p�
 ### Lección 2: cargar un PDF (líneas 4 y 6)
 
 ```python
-loader = PyPDFLoader("/home/mmbal/proyectos/curso-langchain/Tema3/CV_Manuel_Balbas_Naveira_2026-11-10.pdf")
+# Carpeta raíz del curso, calculada a partir de la ubicación de este script
+RAIZ = Path(__file__).resolve().parent.parent
+
+loader = PyPDFLoader(str(RAIZ / "Tema3" / "CV_Manuel_Balbas_Naveira_2026-11-10.pdf"))
 
 pages = loader.load()
 ```
@@ -72,7 +75,7 @@ pages = loader.load()
 
 **Comprobado** ✅: con el PDF del tema, `load()` devolvió una lista de 2 `Document`, uno por página (el PDF tiene 2 páginas). La documentación oficial confirma que cada página es un `Document` propio.
 
-🔀 *(matiz)* La ruta del script es absoluta y pertenece al ordenador de quien lo escribió (`/home/mmbal/.../Tema3/...`). En otra máquina o carpeta dará error de archivo no encontrado. Una ruta relativa al propio script (como hace 3.2 con `Path(__file__)`) es más portable.
+🔀 *(cambio)* La ruta ya no es absoluta: `RAIZ` es la carpeta raíz del curso, calculada a partir de la ubicación del propio script (`Path(__file__)` = este archivo, `.resolve()` = ruta absoluta, `.parent.parent` = sube de `Tema3/` a la raíz), igual que hace 3.2. El operador `/` de `pathlib` une las partes y `str()` la pasa a texto. Así el script encuentra el PDF se ejecute desde PyCharm, la terminal o Claude Code, y en cualquier equipo.
 
 ---
 
@@ -167,7 +170,7 @@ Ambos loaders ofrecen `.lazy_load()`, que entrega los documentos de uno en uno (
 
 | Síntoma | Causa probable | Solución |
 |---|---|---|
-| `FileNotFoundError` / error al abrir el PDF | La ruta absoluta del script no existe en tu equipo | Usar la ruta de tu PDF |
+| `FileNotFoundError` / error al abrir el PDF | El PDF no está en `Tema3/` (la ruta se calcula desde `RAIZ`) | Copiar el PDF a `Tema3/` o cambiar el nombre del archivo en el script |
 | `ModuleNotFoundError: langchain_community` | Paquete no instalado | `pip install -U langchain-community` |
 | Error con `pypdf` o `bs4` | Falta una dependencia | Instalar `pypdf` y `beautifulsoup4` |
 | La web no carga | Sin conexión o el servidor bloquea la petición | Revisar la conexión; la documentación advierte de que subir `requests_per_second` puede provocar bloqueos |

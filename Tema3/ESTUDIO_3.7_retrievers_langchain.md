@@ -78,7 +78,7 @@ load_dotenv()
 ```python
 vectorstore = Chroma(
     embedding_function=OpenAIEmbeddings(model="text-embedding-3-large"),
-    persist_directory="/home/mmbal/proyectos/curso-langchain/Tema3/chroma_db"
+    persist_directory=str(RAIZ / "Tema3" / "chroma_db")
 )
 ```
 
@@ -87,7 +87,7 @@ vectorstore = Chroma(
 | `Chroma(...)` | **Abre** la carpeta; no añade documentos (en 3.6 lo hacía `from_documents`). Usa la colección `langchain` por defecto ✅. |
 | `embedding_function=` | Modelo para convertir **la consulta** en vector. Aquí el parámetro se llama `embedding_function`; en `from_documents` (3.6) se llamaba `embedding`. |
 | `model="text-embedding-3-large"` | Debe ser el **mismo** modelo con el que se creó la base (3.6). |
-| `persist_directory=…` | Carpeta de la base. 🔀 El original apuntaba a `C:\Users\santiago\…`, que no es tu equipo; ahora es la ruta de 3.6. |
+| `persist_directory=…` | Carpeta de la base. 🔀 El original apuntaba a `C:\Users\santiago\…`, que no es tu equipo; ahora es la carpeta de 3.6, calculada con `RAIZ` (raíz del curso a partir de la ubicación del script). |
 
 ⚠️ **Dos fallos silenciosos (✅ comprobados):**
 
@@ -174,14 +174,14 @@ retriever = vectorstore.as_retriever(
 
 ### ¿Cómo hago la ruta portable?
 
-Usa una ruta relativa o `pathlib` a partir de la ubicación del script (ver 3.3). ⚠️ Forma habitual de Python.
+Ya lo es: el script calcula `RAIZ = Path(__file__).resolve().parent.parent` (la raíz del curso, a partir de la ubicación del propio script) y construye la ruta con `RAIZ / "Tema3" / …`. Así funciona igual desde PyCharm, la terminal o Claude Code (ver 3.3).
 
 ### Solución de problemas
 
 | Síntoma | Causa | Solución |
 |---|---|---|
 | Solo sale la cabecera, sin resultados ✅ | Ruta inexistente o base vacía: Chroma crea una carpeta nueva sin avisar | Corrige `persist_directory` y comprueba `len(vectorstore.get()["ids"])`. |
-| Aparece una carpeta con nombre `C:\Users\…` en tu proyecto ✅ | Ruta de Windows usada en Linux | Bórrala tú y usa la ruta de Linux. |
+| Aparece una carpeta con nombre `C:\Users\…` en tu proyecto ✅ | Ruta de Windows usada en Linux | Bórrala tú y usa la ruta calculada con `RAIZ`. |
 | `InvalidArgumentError … dimension` ✅ | Modelo de embeddings distinto al de la base | Usa el mismo modelo que 3.6. |
 | `OpenAIError: Missing credentials…` | Falta `OPENAI_API_KEY` | Ponla en `.env`. |
 | `AuthenticationError 401` | Clave no válida o caducada, o una `OPENAI_API_KEY` vieja ya definida (no la sobrescribe `load_dotenv()`) | Clave nueva y revisar el entorno. |
@@ -256,7 +256,7 @@ Los vectores de la consulta y los de la base deben ser comparables. Con tamaños
 ### Observaciones sobre el archivo
 
 1. 🔀 El original importaba `Chroma` de `langchain_community` (obsoleta ✅); se cambió a `langchain_chroma`.
-2. 🔀 La ruta original era de Windows y de otro usuario (`C:\Users\santiago\…`); con ella el script no falla, simplemente no devuelve nada ✅. Se cambió a la ruta de 3.6.
+2. 🔀 La ruta original era de Windows y de otro usuario (`C:\Users\santiago\…`); con ella el script no falla, simplemente no devuelve nada ✅. Se cambió a la carpeta de 3.6, calculada con `RAIZ` desde la ubicación del script.
 3. El original no cargaba el `.env`; sin él, `OpenAIEmbeddings` no encuentra la clave si no está en el entorno. Se añadió `load_dotenv()`.
 4. El script depende de haber ejecutado 3.6; no lo comprueba.
 5. El texto «Top 2» está fijo y «mas» sin tilde.

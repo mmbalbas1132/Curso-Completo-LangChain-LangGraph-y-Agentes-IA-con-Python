@@ -16,7 +16,7 @@
 2. Cargar todos los PDF de una carpeta con `PyPDFDirectoryLoader`.
 3. Trocear los documentos y guardarlos con sus vectores en Chroma (`Chroma.from_documents`), persistidos en disco.
 4. Buscar los fragmentos más parecidos a una pregunta con `similarity_search`.
-5. Tres advertencias reales: duplicados al re-ejecutar, clase obsoleta y rutas absolutas.
+5. Dos advertencias reales (duplicados al re-ejecutar y clase obsoleta) y cómo evitar rutas absolutas con `RAIZ`.
 
 ### Qué necesitas
 
@@ -80,7 +80,10 @@ load_dotenv()
 ### Lección 2: cargar los PDF de una carpeta
 
 ```python
-loader = PyPDFDirectoryLoader("/home/mmbal/proyectos/curso-langchain/Tema3/contratos")
+# Carpeta raíz del curso, calculada a partir de la ubicación de este script
+RAIZ = Path(__file__).resolve().parent.parent
+
+loader = PyPDFDirectoryLoader(str(RAIZ / "Tema3" / "contratos"))
 documentos = loader.load()
 
 print(f"Se cargaron {len(documentos)} documentos desde el directorio contratos.")
@@ -88,7 +91,7 @@ print(f"Se cargaron {len(documentos)} documentos desde el directorio contratos."
 
 `PyPDFDirectoryLoader(ruta)` lee todos los PDF de la carpeta y `.load()` devuelve una lista de `Document`, uno por página. ✅ Con tu carpeta: **5 PDF de 3 páginas = 15 `Document`**, ninguno vacío (de 94 a 2.569 caracteres). Claves de `metadata`: `author`, `creationdate`, `creator`, `moddate`, `page`, `page_label`, `producer`, `source`, `total_pages`.
 
-⚠️ La página oficial solo muestra el uso con la ruta y no documenta otros parámetros del cargador. La ruta del script es una ruta absoluta de Linux de tu equipo.
+⚠️ La página oficial solo muestra el uso con la ruta y no documenta otros parámetros del cargador. La ruta se construye con `RAIZ`, la carpeta raíz del curso calculada a partir de la ubicación del propio script, así que funciona en cualquier equipo y desde cualquier directorio.
 
 ### Lección 3: trocear en chunks
 
@@ -111,7 +114,7 @@ Como en 3.4, `split_documents` trocea cada página por separado y conserva sus m
 vectorstore = Chroma.from_documents(
     docs_split,
     embedding=OpenAIEmbeddings(model="text-embedding-3-large"),
-    persist_directory="/home/mmbal/proyectos/curso-langchain/Tema3/chroma_db"
+    persist_directory=str(RAIZ / "Tema3" / "chroma_db")
 )
 ```
 
@@ -171,7 +174,7 @@ Lecciones: (a) `similarity_search` devuelve siempre los `k` más parecidos, sean
 ### ¿Cómo ejecuto el script?
 
 1. Instala los paquetes y pon la clave en `.env`.
-2. Comprueba que la carpeta `contratos` existe en la ruta del script (ruta absoluta de Linux).
+2. Comprueba que la carpeta `contratos` existe dentro de `Tema3/` (la ruta se calcula desde `RAIZ`).
 3. Ejecuta. Coste: embeddings de los 39 chunks + 1 de la consulta.
 
 ### ¿Cómo evito duplicados al re-ejecutar?
@@ -194,7 +197,7 @@ Cambia la importación `from langchain_community.vectorstores import Chroma` por
 
 ### ¿Cómo hago la ruta portable?
 
-Usa una ruta relativa o `pathlib` a partir de la ubicación del script (ver 3.3). ⚠️ Forma habitual de Python.
+Ya lo es: el script calcula `RAIZ = Path(__file__).resolve().parent.parent` (la raíz del curso, a partir de la ubicación del propio script) y construye la ruta con `RAIZ / "Tema3" / …`. Así funciona igual desde PyCharm, la terminal o Claude Code (ver 3.3).
 
 ### Solución de problemas
 
@@ -205,7 +208,7 @@ Usa una ruta relativa o `pathlib` a partir de la ubicación del script (ver 3.3)
 | `AuthenticationError 401` ✅ (clave falsa) | Clave no válida o caducada, o una `OPENAI_API_KEY` vieja ya definida (no la sobrescribe `load_dotenv()`) | Clave nueva y revisar el entorno. |
 | `OpenAIError: Missing credentials…` ✅ | Falta `OPENAI_API_KEY` | Ponla en `.env`. |
 | La base tiene el doble de vectores | Re-ejecución sin ids ✅ | Ver *¿Cómo evito duplicados?* |
-| `ValueError … is not a valid file or url` (ruta inexistente) | La ruta absoluta no existe en tu equipo | Corrige la ruta. |
+| `ValueError … is not a valid file or url` (ruta inexistente) | La carpeta `contratos` no está en `Tema3/` | Crea o mueve la carpeta a `Tema3/contratos`. |
 | `ModuleNotFoundError: chromadb` ✅ | Falta `chromadb` | `pip install chromadb`. |
 
 ---
@@ -276,7 +279,7 @@ Para no recalcular los vectores (y pagar los embeddings) en cada ejecución. Per
 1. 🔀 El original importaba `Chroma` de `langchain_community` (obsoleta ✅); se cambió a `langchain_chroma`.
 2. 🔀 Re-ejecutar duplica los vectores ✅.
 3. `import os` sin usar.
-4. Rutas absolutas de un equipo concreto.
+4. Las rutas absolutas de un equipo concreto se sustituyeron por rutas calculadas desde `RAIZ`.
 5. La consulta no cierra la interrogación.
 6. El script no gestiona errores (clave, rutas).
 7. El código se respetó: las tres versiones tienen el mismo AST ✅.

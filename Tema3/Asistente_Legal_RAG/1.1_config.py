@@ -21,10 +21,22 @@ GENERATION_MODEL = "gpt-4o"
 # ------------------------------------------------------------
 # ============================================================
 # Configuración del vector store
-# Carpeta donde Chroma guarda/lee sus datos (persist_directory).
-# Ruta absoluta de tu WSL: la misma carpeta donde 3.6 y 1.3 crean la base. Cambio respecto al
-# original, que traía una ruta de Windows de otro usuario/equipo. Si mueves el proyecto, cámbiala.
-CHROMA_DB_PATH = "/home/mmbal/proyectos/curso-langchain/Tema3/chroma_db"
+# Carpeta donde Chroma guarda/lee sus datos (persist_directory): Tema3/chroma_db, la misma
+# donde 3.6 y 1.3 crean la base. Cambio respecto al original, que traía una ruta de Windows
+# de otro usuario/equipo. Ya no es una ruta fija: se calcula con RAIZ, así que no hay que
+# tocarla aunque muevas el proyecto.
+from pathlib import Path
+
+# Carpeta raíz del curso (curso-langchain/), calculada a partir de la ubicación de ESTE script:
+#   Path(__file__)         -> ruta de este fichero .py
+#   .resolve()             -> la convierte en ruta absoluta (resuelve ".." y enlaces simbólicos)
+#   .parent                -> carpeta Asistente_Legal_RAG/
+#   .parent.parent         -> carpeta Tema3/
+#   .parent.parent.parent  -> carpeta raíz del curso
+# Como no depende del directorio desde el que se lanza el script, la base se encuentra igual
+# si lo ejecutas desde PyCharm, desde la terminal o desde Claude Code.
+RAIZ = Path(__file__).resolve().parent.parent.parent
+CHROMA_DB_PATH = str(RAIZ / "Tema3" / "chroma_db")
 
 # ============================================================
 # BLOQUE 2 — RETRIEVER MMR
@@ -61,8 +73,8 @@ SIMILARITY_THRESHOLD = 0.70
 # ============================================================
 # 1) Las constantes podrían leerse de un `.env` (sobre todo la ruta y el modelo). No lo aplico.
 #
-# 2) `CHROMA_DB_PATH` es absoluta (de tu WSL): mejor una ruta relativa al proyecto.
-#    No lo aplico.
+# 2) `CHROMA_DB_PATH` era absoluta (de tu WSL): ahora se calcula desde __file__ con RAIZ.
+    #    YA APLICADO.
 #
 # 3) `SIMILARITY_THRESHOLD` no tiene efecto; conviene quitarlo o aplicarlo de verdad con
 #    otro mecanismo. No lo aplico.

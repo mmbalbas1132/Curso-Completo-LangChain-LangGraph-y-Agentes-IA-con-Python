@@ -176,7 +176,12 @@ EMBEDDING_MODEL = "text-embedding-3-large"
 QUERY_MODEL = "gpt-4o-mini"
 GENERATION_MODEL = "gpt-4o"
 
-CHROMA_DB_PATH = "/home/mmbal/proyectos/curso-langchain/Tema3/chroma_db"
+from pathlib import Path
+
+# Carpeta raíz del curso, calculada a partir de la ubicación de este script:
+#   Asistente_Legal_RAG/ -> Tema3/ -> raíz (tres .parent)
+RAIZ = Path(__file__).resolve().parent.parent.parent
+CHROMA_DB_PATH = str(RAIZ / "Tema3" / "chroma_db")
 
 SEARCH_TYPE = "mmr"
 MMR_DIVERSITY_LAMBDA = 0.7
@@ -192,7 +197,8 @@ SIMILARITY_THRESHOLD = 0.70
 | `EMBEDDING_MODEL` | Modelo que convierte textos en vectores. **Debe ser el mismo al construir la base y al consultarla.** |
 | `QUERY_MODEL` | Modelo barato y rápido que **reescribe la pregunta** (`gpt-4o-mini`). |
 | `GENERATION_MODEL` | Modelo que **redacta la respuesta final** (`gpt-4o`). |
-| `CHROMA_DB_PATH` | Carpeta donde vive la base. Ruta absoluta de tu WSL; si mueves el proyecto, cámbiala. |
+| `RAIZ` | Carpeta raíz del curso, calculada a partir de la ubicación del propio `config.py`. Así el proyecto funciona desde PyCharm, la terminal o Claude Code, y en cualquier equipo. |
+| `CHROMA_DB_PATH` | Carpeta donde vive la base (`Tema3/chroma_db`), construida desde `RAIZ`; no hay que cambiarla si mueves el proyecto. |
 | `SEARCH_TYPE` | Tipo de búsqueda del retriever base: `mmr`. |
 | `MMR_DIVERSITY_LAMBDA` | De 0 a 1: **0 = máxima diversidad**, 1 = mínima (según la documentación del método de Chroma ✅). |
 | `MMR_FETCH_K` | Cuántos candidatos trae MMR antes de elegir los finales. |
@@ -356,7 +362,7 @@ El script `3.7_retrievers_langchain.py` del curso hace exactamente eso: **abre**
 ```python
 vectorstore = Chroma(
     embedding_function=OpenAIEmbeddings(model="text-embedding-3-large"),
-    persist_directory="/home/mmbal/proyectos/curso-langchain/Tema3/chroma_db"
+    persist_directory=str(RAIZ / "Tema3" / "chroma_db")  # RAIZ = raíz del curso, calculada desde __file__
 )
 
 retriever = vectorstore.as_retriever(search_type="similarity", search_kwargs={"k": 2})
@@ -700,7 +706,7 @@ Lista de comprobación cuando algo no responde bien (de lo más barato a lo más
 | Añadir PDF nuevos | Ponlos en la carpeta y ejecuta `build_vectorstore.py` (los ya existentes no se duplican) |
 | Quitar un PDF de la base | `--reconstruir` (los ids de PDF borrados no se eliminan solos) |
 | Ver las preguntas que genera el MultiQuery | Activa el logging INFO del logger `langchain_classic.retrievers.multi_query` (✅ visible solo así) |
-| Mover el proyecto | Cambia `CHROMA_DB_PATH` en `config.py` |
+| Mover el proyecto | No hace falta cambiar nada: `CHROMA_DB_PATH` se calcula desde `RAIZ` (mantén la estructura `Tema3/chroma_db`) |
 
 ---
 

@@ -1,7 +1,12 @@
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_community.document_loaders import WebBaseLoader
+from pathlib import Path
 
-loader = PyPDFLoader("/home/mmbal/proyectos/curso-langchain/Tema3/CV_Manuel_Balbas_Naveira_2026-11-10.pdf")
+# Raíz del curso calculada desde la ubicación de este script (Tema3/ -> raíz):
+# funciona igual lo ejecutes desde PyCharm, la terminal o Claude Code.
+RAIZ = Path(__file__).resolve().parent.parent
+
+loader = PyPDFLoader(str(RAIZ / "Tema3" / "CV_Manuel_Balbas_Naveira_2026-11-10.pdf"))
 
 pages = loader.load()
 

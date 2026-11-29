@@ -34,11 +34,21 @@
 # ==============================================================================
 from langchain_chroma import Chroma
 from langchain_openai import OpenAIEmbeddings
+from pathlib import Path
 
 from dotenv import load_dotenv
 
 # Carga OPENAI_API_KEY desde el archivo .env (no sobrescribe variables ya definidas en el entorno).
 load_dotenv()
+
+# Carpeta raíz del curso (curso-langchain/), calculada a partir de la ubicación de ESTE script:
+#   Path(__file__)  -> ruta de este fichero .py
+#   .resolve()      -> la convierte en ruta absoluta (resuelve ".." y enlaces simbólicos)
+#   .parent         -> sube un nivel: la carpeta Tema3/
+#   .parent.parent  -> sube dos niveles: la carpeta raíz del curso
+# Como no depende del directorio desde el que se lanza el script, los archivos se encuentran
+# igual si lo ejecutas desde PyCharm, desde la terminal o desde Claude Code.
+RAIZ = Path(__file__).resolve().parent.parent
 
 # ==============================================================================
 # BLOQUE 2 — ABRIR LA BASE VECTORIAL EXISTENTE
@@ -57,11 +67,12 @@ load_dotenv()
 #   retriever devuelve una lista vacía, sin ningún error. Lo mismo ocurre con una ruta de
 #   Windows ("C:\\Users\\...") en Linux: se crea una carpeta con ese nombre literal en el
 #   directorio actual. Por eso la ruta debe ser la de la base de 3.6.
-# Ojo: es una ruta absoluta de Linux de tu equipo (ver la sugerencia 1).
+# La ruta se construye con RAIZ (raíz del curso calculada desde la ubicación de este script),
+# así que siempre apunta a Tema3/chroma_db, se ejecute desde donde se ejecute.
 # ==============================================================================
 vectorstore = Chroma(
     embedding_function=OpenAIEmbeddings(model="text-embedding-3-large"),
-    persist_directory="/home/mmbal/proyectos/curso-langchain/Tema3/chroma_db"
+    persist_directory=str(RAIZ / "Tema3" / "chroma_db")
 )
 
 # ==============================================================================
@@ -114,7 +125,7 @@ for i, doc in enumerate(resultados, start=1):
 # ==============================================================================
 # 💡 SUGERENCIAS (no aplicadas — el código original se respeta)
 # ------------------------------------------------------------------------------
-# 1. Evitar rutas absolutas de un equipo concreto: ruta relativa o pathlib. No lo aplico.
+# 1. Evitar rutas absolutas de un equipo concreto: pathlib desde __file__. YA APLICADO (RAIZ).
 # 2. Comprobar que la base no está vacía antes de buscar (por ejemplo, con
 #    len(vectorstore.get()["ids"]), ✅ función pública), para detectar una ruta equivocada. No lo aplico.
 # 3. Probar otros tipos de búsqueda: search_type="mmr" (con k y fetch_k en search_kwargs, como

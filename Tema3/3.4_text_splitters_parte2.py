@@ -28,6 +28,16 @@ from langchain_community.document_loaders import PyPDFLoader
 from langchain_openai import ChatOpenAI
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from dotenv import load_dotenv
+from pathlib import Path
+
+# Carpeta raíz del curso (curso-langchain/), calculada a partir de la ubicación de ESTE script:
+#   Path(__file__)  -> ruta de este fichero .py
+#   .resolve()      -> la convierte en ruta absoluta (resuelve ".." y enlaces simbólicos)
+#   .parent         -> sube un nivel: la carpeta Tema3/
+#   .parent.parent  -> sube dos niveles: la carpeta raíz del curso
+# Como no depende del directorio desde el que se lanza el script, los archivos se encuentran
+# igual si lo ejecutas desde PyCharm, desde la terminal o desde Claude Code.
+RAIZ = Path(__file__).resolve().parent.parent
 
 # load_dotenv() busca un archivo .env empezando por la carpeta del script y subiendo por
 # las carpetas superiores (✅ comprobado) y carga sus variables (aquí, OPENAI_API_KEY) en el
@@ -41,11 +51,11 @@ load_dotenv()
 # BLOQUE 2 — CARGAR EL PDF
 # ------------------------------------------------------------------------------
 # Igual que en 3.3: .load() devuelve 471 Document, uno por página (✅).
-# Ojo: la ruta absoluta lleva el nombre de otro usuario y no existe en tu equipo
-# (ver la sugerencia 1).
+# La ruta se construye con RAIZ (raíz del curso calculada desde la ubicación de este
+# script), así que no depende del equipo ni del directorio desde el que lo ejecutes.
 # ==============================================================================
 # 1. Cargar el documento PDF
-loader = PyPDFLoader("/home/mmbal/proyectos/curso-langchain/Tema3/quijote.pdf")
+loader = PyPDFLoader(str(RAIZ / "Tema3" / "quijote.pdf"))
 pages = loader.load()
 
 # ==============================================================================
@@ -124,7 +134,7 @@ print(final_summary.content)
 # ==============================================================================
 # 💡 SUGERENCIAS (no aplicadas — el código original se respeta)
 # ------------------------------------------------------------------------------
-# 1. Evitar la ruta absoluta de otro usuario: ruta relativa o pathlib. No lo aplico.
+# 1. Evitar la ruta absoluta de otro usuario: pathlib desde __file__. YA APLICADO (RAIZ).
 # 2. Para trocear el libro de verdad: unir el texto de las páginas y usar split_text o
 #    create_documents (136 chunks), o bajar chunk_size por debajo del tamaño de página.
 #    No lo aplico.

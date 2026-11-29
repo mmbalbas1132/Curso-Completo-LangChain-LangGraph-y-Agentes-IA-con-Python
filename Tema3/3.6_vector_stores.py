@@ -33,11 +33,21 @@ from langchain_openai import OpenAIEmbeddings
 from langchain_community.document_loaders import PyPDFDirectoryLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 
 # Carga OPENAI_API_KEY desde el archivo .env (no sobrescribe variables ya definidas en el entorno).
 load_dotenv()
+
+# Carpeta raíz del curso (curso-langchain/), calculada a partir de la ubicación de ESTE script:
+#   Path(__file__)  -> ruta de este fichero .py
+#   .resolve()      -> la convierte en ruta absoluta (resuelve ".." y enlaces simbólicos)
+#   .parent         -> sube un nivel: la carpeta Tema3/
+#   .parent.parent  -> sube dos niveles: la carpeta raíz del curso
+# Como no depende del directorio desde el que se lanza el script, los archivos se encuentran
+# igual si lo ejecutas desde PyCharm, desde la terminal o desde Claude Code.
+RAIZ = Path(__file__).resolve().parent.parent
 
 # ==============================================================================
 # BLOQUE 2 — CARGAR LOS PDF DE LA CARPETA
@@ -48,10 +58,11 @@ load_dotenv()
 # producer, source (ruta del PDF) y total_pages (✅).
 # La página oficial consultada solo muestra el uso con la ruta; el resto de parámetros del
 # cargador no figura ahí (⚠️).
-# Ojo: la ruta es una ruta absoluta de Linux de tu equipo; en otro equipo no existirá
-# (ver la sugerencia 1). No se copia aquí el contenido de los contratos.
+# La ruta de la carpeta se construye con RAIZ (raíz del curso calculada desde la ubicación
+# de este script), así que funciona en cualquier equipo. No se copia aquí el contenido de
+# los contratos.
 # ==============================================================================
-loader = PyPDFDirectoryLoader("/home/mmbal/proyectos/curso-langchain/Tema3/contratos")
+loader = PyPDFDirectoryLoader(str(RAIZ / "Tema3" / "contratos"))
 documentos = loader.load()
 
 print(f"Se cargaron {len(documentos)} documentos desde el directorio contratos.")
@@ -98,7 +109,7 @@ print(f"Se crearon {len(docs_split)} chunks de texto.")
 vectorstore = Chroma.from_documents(
     docs_split,
     embedding=OpenAIEmbeddings(model="text-embedding-3-large"),
-    persist_directory="/home/mmbal/proyectos/curso-langchain/Tema3/chroma_db"
+    persist_directory=str(RAIZ / "Tema3" / "chroma_db")
 )
 
 # ==============================================================================
@@ -137,7 +148,7 @@ for i, doc in enumerate(resultados, start=1):
 # ==============================================================================
 # 💡 SUGERENCIAS (no aplicadas — el código original se respeta)
 # ------------------------------------------------------------------------------
-# 1. Evitar rutas absolutas de un equipo concreto: ruta relativa o pathlib. No lo aplico.
+# 1. Evitar rutas absolutas de un equipo concreto: pathlib desde __file__. YA APLICADO (RAIZ).
 # 2. Evitar duplicados al ejecutar varias veces: borrar la carpeta de la base antes, pasar
 #    ids estables a from_documents (acepta el parámetro ids, ✅ firma) o abrir la base
 #    existente en vez de recrearla. No lo aplico.

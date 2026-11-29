@@ -29,6 +29,16 @@
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_openai import ChatOpenAI
 from dotenv import load_dotenv
+from pathlib import Path
+
+# Carpeta raíz del curso (curso-langchain/), calculada a partir de la ubicación de ESTE script:
+#   Path(__file__)  -> ruta de este fichero .py
+#   .resolve()      -> la convierte en ruta absoluta (resuelve ".." y enlaces simbólicos)
+#   .parent         -> sube un nivel: la carpeta Tema3/
+#   .parent.parent  -> sube dos niveles: la carpeta raíz del curso
+# Como no depende del directorio desde el que se lanza el script, los archivos se encuentran
+# igual si lo ejecutas desde PyCharm, desde la terminal o desde Claude Code.
+RAIZ = Path(__file__).resolve().parent.parent
 
 # load_dotenv() busca un archivo .env empezando por la carpeta del script y subiendo por
 # las carpetas superiores (✅ comprobado) y carga sus variables (aquí, OPENAI_API_KEY) en el
@@ -48,15 +58,13 @@ load_dotenv()
 # entre 29 y 4.939 caracteres cada uno. Cada Document trae en .metadata datos
 # como 'page', 'page_label', 'total_pages', 'title', 'author' y 'source'.
 #
-# Ojo: la ruta es una ruta absoluta de Windows con el nombre de otro usuario. Si esa
-# ruta no existe en tu equipo, PyPDFLoader lanza ValueError ("is not a valid file or url").
-# Se comprobó (✅) al ejecutar el script tal cual en este equipo. Se respeta el
-# código; ver la sugerencia 1 al final.
-# La doble barra invertida "\\" es la forma de escribir una "\" dentro de un
-# string de Python.
+# La ruta ya no es absoluta: se construye con RAIZ (la raíz del curso, calculada desde la
+# ubicación de este script) + "Tema3" + "quijote.pdf". El operador / de pathlib une las
+# partes y str() la pasa a texto. Si el PDF no existiera, PyPDFLoader lanzaría ValueError
+# ("is not a valid file or url").
 # ==============================================================================
 # 1. Cargar el documento PDF
-loader = PyPDFLoader("/home/mmbal/proyectos/curso-langchain/Tema3/quijote.pdf")
+loader = PyPDFLoader(str(RAIZ / "Tema3" / "quijote.pdf"))
 pages = loader.load()
 
 
@@ -119,8 +127,8 @@ print(response)
 # ==============================================================================
 # 💡 SUGERENCIAS (no aplicadas — el código original se respeta)
 # ------------------------------------------------------------------------------
-# 1. Evitar la ruta absoluta de otro equipo: usar una ruta relativa o construirla
-#    con pathlib a partir de la ubicación del script. No lo aplico.
+# 1. Evitar la ruta absoluta de otro equipo: construirla con pathlib a partir de la
+#    ubicación del script. YA APLICADO (constante RAIZ).
 # 2. Evitar el problema de tamaño: trocear el texto con un text splitter (por
 #    ejemplo RecursiveCharacterTextSplitter, el recomendado por la documentación
 #    para texto genérico) y resumir por fragmentos. Es el tema de la parte 2;

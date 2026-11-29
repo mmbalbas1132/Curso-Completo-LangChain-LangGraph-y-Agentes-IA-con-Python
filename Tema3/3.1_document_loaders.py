@@ -24,6 +24,16 @@
 # ============================================================
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_community.document_loaders import WebBaseLoader
+from pathlib import Path
+
+# Carpeta raíz del curso (curso-langchain/), calculada a partir de la ubicación de ESTE script:
+#   Path(__file__)  -> ruta de este fichero .py
+#   .resolve()      -> la convierte en ruta absoluta (resuelve ".." y enlaces simbólicos)
+#   .parent         -> sube un nivel: la carpeta Tema3/
+#   .parent.parent  -> sube dos niveles: la carpeta raíz del curso
+# Como no depende del directorio desde el que se lanza el script, los archivos se encuentran
+# igual si lo ejecutas desde PyCharm, desde la terminal o desde Claude Code.
+RAIZ = Path(__file__).resolve().parent.parent
 
 
 # ============================================================
@@ -36,8 +46,11 @@ from langchain_community.document_loaders import WebBaseLoader
 #
 #      Requisito de instalación: `pip install pypdf`
 #      (PyPDFLoader usa pypdf por debajo).
+#
+#      La ruta se construye con RAIZ (ver arriba) y el operador `/`
+#      de pathlib, que une carpetas; str() la pasa a texto.
 # ============================================================
-loader = PyPDFLoader("/home/mmbal/proyectos/curso-langchain/Tema3/CV_Manuel_Balbas_Naveira_2026-11-10.pdf")
+loader = PyPDFLoader(str(RAIZ / "Tema3" / "CV_Manuel_Balbas_Naveira_2026-11-10.pdf"))
 
 # 1.2) `load()` dispara la lectura real.
 #      Devuelve una LISTA de `Document`, típicamente

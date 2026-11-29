@@ -34,8 +34,8 @@
 # modelo con el que se construye la base debe ser el mismo con el que se consulta.
 # Aquí se importan solo los dos nombres necesarios (a diferencia de rag_system.py, que usa
 # "from config import *").
-# Ojo: CHROMA_DB_PATH es una ruta absoluta de tu WSL definida en config.py (la misma carpeta que
-# usa 3.6); si mueves el proyecto, cámbiala allí.
+# CHROMA_DB_PATH se define en config.py (Tema3/chroma_db, la misma carpeta que usa 3.6) y se
+# calcula con RAIZ a partir de la ubicación del script: no hay que cambiarla si mueves el proyecto.
 # ==============================================================================
 import argparse
 import hashlib

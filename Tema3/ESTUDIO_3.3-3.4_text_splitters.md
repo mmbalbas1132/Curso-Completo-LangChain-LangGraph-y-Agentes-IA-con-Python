@@ -114,7 +114,7 @@ load_dotenv()
 
 ```python
 # 1. Cargar el documento PDF
-loader = PyPDFLoader("/home/mmbal/proyectos/curso-langchain/Tema3/quijote.pdf")
+loader = PyPDFLoader(str(RAIZ / "Tema3" / "quijote.pdf"))
 pages = loader.load()
 ```
 
@@ -122,7 +122,7 @@ pages = loader.load()
 
 ✅ Con `quijote.pdf`: **471** `Document`, ninguno vacío, de 29 a 4.939 caracteres (mediana 3.144). Las claves de `metadata` son: `producer`, `creator`, `creationdate`, `title`, `author`, `subject`, `moddate`, `total_pages`, `page`, `page_label`, `source`.
 
-🔀 **La ruta del script no funciona en este equipo.** Es una ruta absoluta de Windows con el nombre de otro usuario. ✅ Ejecutado tal cual, `PyPDFLoader` lanzó `ValueError: File path … is not a valid file or url`. Se respeta el código; en la guía práctica verás la forma portable.
+🔀 **La ruta ya es portable.** El original traía una ruta absoluta de Windows con el nombre de otro usuario (✅ ejecutado tal cual, `PyPDFLoader` lanzó `ValueError: File path … is not a valid file or url`). Ahora el script calcula `RAIZ = Path(__file__).resolve().parent.parent`, la carpeta raíz del curso a partir de la ubicación del propio script, y construye la ruta con `RAIZ / "Tema3" / "quijote.pdf"`. Funciona igual desde PyCharm, la terminal o Claude Code (ver *¿Cómo hago la ruta portable?*).
 
 ### Lección 3: unir las páginas
 
@@ -266,20 +266,26 @@ print(final_summary.content)
 
 ### ¿Cómo ejecuto el script en mi equipo?
 
-1. Copia `quijote.pdf` junto al script.
-2. Sustituye la ruta por `"quijote.pdf"` (o por una ruta tuya). El archivo original no lo hace.
+1. Comprueba que `quijote.pdf` está en `Tema3/`, junto al script. La ruta se calcula desde `RAIZ`, así que no hay que tocarla.
+2. Puedes ejecutarlo desde cualquier directorio (PyCharm, terminal o Claude Code).
 3. Pon `OPENAI_API_KEY` en tu `.env` (ver *Preparación*).
 4. Con clave válida, el script falla con el error 400 de la lección 4: es lo esperado.
 
 ### ¿Cómo hago la ruta portable?
 
+Es lo que hacen ya los scripts del curso:
+
 ```python
 from pathlib import Path
-ruta = Path(__file__).parent / "quijote.pdf"
-loader = PyPDFLoader(str(ruta))
+
+# Carpeta raíz del curso, calculada a partir de la ubicación de este script:
+#   Path(__file__) -> este archivo; .resolve() -> ruta absoluta;
+#   .parent -> Tema3/; .parent.parent -> raíz del curso
+RAIZ = Path(__file__).resolve().parent.parent
+loader = PyPDFLoader(str(RAIZ / "Tema3" / "quijote.pdf"))
 ```
 
-⚠️ Forma habitual de Python, no tomada del archivo ni de LangChain; no se ejecutó con LangChain, pero `PyPDFLoader("quijote.pdf")` ✅ funcionó con ruta relativa.
+Como `RAIZ` no depende del directorio desde el que se lanza el script, el PDF se encuentra igual desde PyCharm, la terminal o Claude Code. ✅ Comprobado que la ruta resultante existe aunque se ejecute desde otra carpeta. Una ruta relativa simple (`"quijote.pdf"`) solo funcionaría si se ejecuta desde `Tema3/`.
 
 ### ¿Cómo imprimo solo el resumen?
 
@@ -322,7 +328,7 @@ final_summary = llm.invoke(f"Combina y sintetiza estos resumenes en un resumen c
 
 | Síntoma | Causa | Solución |
 |---|---|---|
-| `ValueError: File path … is not a valid file or url` | La ruta absoluta no existe en tu equipo ✅ | Usa una ruta válida (ver arriba). |
+| `ValueError: File path … is not a valid file or url` | El PDF no está en `Tema3/` (la ruta se calcula desde `RAIZ`) ✅ | Copia el PDF a `Tema3/` (ver arriba). |
 | `OpenAIError: Missing credentials…` | Falta `OPENAI_API_KEY` ✅ | Define la variable de entorno. |
 | `OpenAIAuthenticationError: Error code: 401 - Your API key has expired. Create a new API key to continue.` (observado por el alumno al ejecutar con clave) | La clave que llega al proceso está caducada. Si la clave de tu `.env` es nueva y aun así falla, puede haber otra `OPENAI_API_KEY` ya definida en el entorno de la terminal o del IDE (por defecto `load_dotenv()` no sobrescribe variables ya existentes) | Crea una clave nueva en la plataforma de OpenAI, actualiza el `.env` y revisa que no quede otra definida en el entorno |
 | `OpenAIError: Missing credentials…` aunque la clave esté en `.env` | Falta `load_dotenv()` antes de crear `ChatOpenAI`, el `.env` no está en la carpeta del script ni en una superior, o el nombre de la variable no es `OPENAI_API_KEY` | Comprueba esas tres cosas (ver *Preparación*). |
@@ -417,7 +423,7 @@ Porque solo actúa entre chunks que salen del **mismo** texto cortado. Con `spli
 
 ### Observaciones sobre el archivo
 
-1. 🔀 La ruta absoluta de otro usuario impide ejecutarlo tal cual (✅).
+1. 🔀 La ruta absoluta de otro usuario impedía ejecutarlo tal cual (✅); se sustituyó por una ruta calculada desde `RAIZ`.
 2. ✅ El prompt excede la ventana de contexto: la API devuelve el error 400 (362.243 tokens frente a 128.000). El script no produce ningún resumen.
 3. `print(response)` muestra el objeto completo; para el texto, `response.content`.
 4. "mas" va sin tilde en el prompt (es un literal; no se modifica).

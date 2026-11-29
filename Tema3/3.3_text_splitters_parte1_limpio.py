@@ -1,13 +1,18 @@
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_openai import ChatOpenAI
 from dotenv import load_dotenv
+from pathlib import Path
+
+# Raíz del curso calculada desde la ubicación de este script (Tema3/ -> raíz):
+# funciona igual lo ejecutes desde PyCharm, la terminal o Claude Code.
+RAIZ = Path(__file__).resolve().parent.parent
 
 # Carga OPENAI_API_KEY desde el archivo .env (no sobrescribe variables ya definidas en el entorno).
 load_dotenv()
 
 # 1. Cargar el documento PDF
 # PyPDFLoader devuelve un Document por página (el PDF tiene 471 páginas).
-loader = PyPDFLoader("/home/mmbal/proyectos/curso-langchain/Tema3/quijote.pdf")
+loader = PyPDFLoader(str(RAIZ / "Tema3" / "quijote.pdf"))
 pages = loader.load()
 
 # 2. Combinar todas las páginas en un texto único
