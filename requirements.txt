@@ -1,3 +1,4 @@
+   # Dependencias de Python del curso de LangChain (instalar con: pip install -r requirements.txt)
 accelerate==1.16.0
 aiofiles==25.1.0
 aiohappyeyeballs==2.7.1
