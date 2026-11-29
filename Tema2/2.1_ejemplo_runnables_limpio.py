@@ -5,11 +5,7 @@ Demuestra cómo envolver funciones de Python en RunnableLambda y encadenarlas
 con el operador `|`, aprovechando el contrato Runnable (.invoke, .batch).
 """
 
-from dotenv import load_dotenv
-
 from langchain_core.runnables import RunnableLambda
-
-load_dotenv()  # Patrón estándar del curso (aquí no consumimos variables).
 
 # ── Paso 1: función lambda ────────────────────────────────────────────────
 paso1 = RunnableLambda(lambda x: f"Numero {x}")

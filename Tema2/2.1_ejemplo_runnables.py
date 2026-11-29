@@ -9,14 +9,9 @@
 # 1. IMPORTACIONES
 # ───────────────────────────────────────────────────────────────────────────
 
-# dotenv: Nos permite cargar variables de entorno desde un archivo .env.
-# Aunque en este script no usamos ninguna API Key, es una buena práctica
-# tenerlo al inicio de cualquier proyecto de LangChain.
-from dotenv import load_dotenv
+# Nota: este script no usa claves de API, así que no carga el archivo .env
+# (load_dotenv() solo se usa en los scripts que crean modelos o clientes).
 import os  # (Nota: 'os' no se usa en este ejemplo, pero se importa por costumbre)
-
-# Cargamos las variables de entorno (busca el archivo .env en el directorio).
-load_dotenv()
 
 # 💡 CONCEPTO CLAVE: RunnableLambda
 # LangChain necesita que todos los componentes de una cadena (prompts, modelos,

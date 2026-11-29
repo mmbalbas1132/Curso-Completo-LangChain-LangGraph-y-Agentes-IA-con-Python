@@ -230,7 +230,7 @@ Es el comportamiento de `PyPDFLoader` ✅: permite saber de qué página sale ca
 
 ### Observaciones sobre el archivo
 
-- Ruta absoluta del PDF ligada a otro equipo (ver Lección 2).
+- 🔀 El original tenía una ruta absoluta del PDF ligada a otro equipo; ahora se calcula con `RAIZ` (ver Lección 2).
 - El bucle imprime **todo** el contenido; con Wikipedia saldrá muchísimo texto.
 - Las dos partes (PDF y web) repiten el mismo patrón; podrían ir en una función, pero el archivo las deja separadas por claridad.
 
@@ -255,7 +255,7 @@ Es el comportamiento de `PyPDFLoader` ✅: permite saber de qué página sale ca
 4. Para mostrar la página contando desde 1.
 5. `source`, `title`, `description` y `language` (según la página).
 6. Que `langchain-community` está siendo retirado y ya no se mantiene activamente ✅.
-7. Es absoluta y pertenece a otro equipo; no funcionará en otra máquina.
+7. En el original era absoluta y pertenecía a otro equipo, así que no funcionaba en otra máquina; ahora se calcula con `RAIZ` a partir de la ubicación del script.
 8. `.lazy_load()`.
 
 ---

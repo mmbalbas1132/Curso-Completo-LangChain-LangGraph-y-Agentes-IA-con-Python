@@ -18,7 +18,7 @@
 ### Qué necesitas
 
 - Python básico: funciones, `lambda`, *f-strings* y listas.
-- `langchain-core` y `python-dotenv` instalados. Este ejemplo **no llama a ningún modelo**, así que no necesita clave de API.
+- `langchain-core` instalado. Este ejemplo **no llama a ningún modelo**, así que no necesita clave de API.
 
 ### Mapa del tema
 
@@ -47,7 +47,7 @@
 ### Preparación
 
 ```bash
-pip install -U langchain-core python-dotenv
+pip install -U langchain-core
 ```
 
 Ejecución:
@@ -61,17 +61,13 @@ python 2.1_ejemplo_runnables.py
 ### Lección 1: importaciones y entorno (sección 1 del archivo)
 
 ```python
-from dotenv import load_dotenv
 import os  # (Nota: 'os' no se usa en este ejemplo, pero se importa por costumbre)
-
-load_dotenv()
 
 from langchain_core.runnables import RunnableLambda
 ```
 
 | Línea | Qué hace |
 |---|---|
-| `from dotenv import load_dotenv` / `load_dotenv()` | Carga las variables de un archivo `.env`. Aquí no se usa ninguna clave de API; el archivo lo mantiene "por buena práctica" al inicio de proyectos con LangChain. 📘 |
 | `import os` | No se usa en este ejemplo; el propio archivo lo reconoce. |
 | `from langchain_core.runnables import RunnableLambda` | Importa el adaptador que convierte funciones en Runnables. |
 
@@ -196,7 +192,6 @@ resultado = cadena.invoke(43)
 
 | Importación | Paquete | Uso |
 |---|---|---|
-| `from dotenv import load_dotenv` | `python-dotenv` | Cargar `.env` (no imprescindible en este ejemplo) |
 | `import os` | Biblioteca estándar | Sin uso en el ejemplo |
 | `from langchain_core.runnables import RunnableLambda` | `langchain-core` | Envolver funciones |
 
@@ -263,7 +258,7 @@ Porque la salida de cada componente es la entrada del siguiente, como en la tube
 ### Observaciones sobre el archivo
 
 - `os` se importa y no se usa (el archivo lo indica).
-- `load_dotenv()` se llama aunque el ejemplo no necesita claves de API.
+- 🔀 *(cambio)* El original llamaba a `load_dotenv()` "por buena práctica" aunque no usa claves de API. Se ha quitado de las versiones comentada y limpia, porque `load_dotenv()` solo va en los scripts que crean modelos o clientes.
 
 ---
 
